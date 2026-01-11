@@ -10,10 +10,13 @@
 #include <string.h>
 #include "lang_config.h"
 
+// Lisa, declare gif here
 LV_IMAGE_DECLARE(gif_neutral);
 LV_IMAGE_DECLARE(gif_happy);
 LV_IMAGE_DECLARE(gif_sad);
 LV_IMAGE_DECLARE(gif_angry);
+LV_IMAGE_DECLARE(gif_yawn);
+LV_IMAGE_DECLARE(nyan_cat);
 LV_IMAGE_DECLARE(gif_surprised);
 LV_IMAGE_DECLARE(gif_confused);
 LV_IMAGE_DECLARE(gif_thinking);
@@ -104,9 +107,9 @@ void ui_home_screen_init(void)
     ui_object_set_themeable_style_property(ui_home, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_BG_OPA,
                                            _ui_theme_alpha_background);
 
-    // Add gif
+    // Lisa, initialized gif
     ui_emoji_gif = lv_gif_create(ui_home);
-    lv_gif_set_src(ui_emoji_gif, &gif_neutral);
+    lv_gif_set_src(ui_emoji_gif, &gif_happy); // Lisa, Set YAWN as default
     lv_obj_align(ui_emoji_gif, LV_ALIGN_CENTER, 0, 0);
 
     ui_chat_status_label = lv_label_create(ui_home);
@@ -219,6 +222,8 @@ typedef struct {
     const void *emotion_gif;
 } UI_HOME_EMOTION_T;
 
+// Lisa, define emojis here
+
 static UI_HOME_EMOTION_T sg_home_emotion_list[] = {
     {
         .emotion_str = "NEUTRAL",
@@ -247,6 +252,14 @@ static UI_HOME_EMOTION_T sg_home_emotion_list[] = {
     {
         .emotion_str = "THINKING",
         .emotion_gif = &gif_confused,
+    },
+    {
+        .emotion_str = "YAWN",
+        .emotion_gif = &gif_yawn,
+    },
+    {
+        .emotion_str = "NYAN",
+        .emotion_gif = &nyan_cat,
     },
 };
 

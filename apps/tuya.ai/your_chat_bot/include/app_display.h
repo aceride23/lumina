@@ -42,6 +42,8 @@ typedef uint8_t UI_WIFI_STATUS_E;
 #define EMOJI_FEARFUL      "FEARFUL"
 #define EMOJI_DISAPPOINTED "DISAPPOINTED"
 #define EMOJI_ANNOYED      "ANNOYED"
+#define EMOJI_YAWN         "YAWN"
+#define EMOJI_NYAN         "NYAN"
 
 /***********************************************************
 ***********************typedef define***********************

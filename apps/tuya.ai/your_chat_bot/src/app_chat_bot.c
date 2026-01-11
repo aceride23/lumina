@@ -66,15 +66,15 @@ typedef uint8_t APP_CHAT_MODE_E;
 ***********************typedef define***********************
 ***********************************************************/
 typedef struct {
-    APP_CHAT_MODE_E mode;
-    AI_AUDIO_WORK_MODE_E auido_mode;
+    APP_CHAT_MODE_E       mode;
+    AI_AUDIO_WORK_MODE_E  auido_mode;
     AI_AUDIO_ALERT_TYPE_E mode_alert;
-    char *display_text;
-    bool is_open;
+    char                 *display_text;
+    bool                  is_open;
 } CHAT_WORK_MODE_INFO_T;
 
 typedef struct {
-    uint8_t is_enable;
+    uint8_t                      is_enable;
     const CHAT_WORK_MODE_INFO_T *work;
 } APP_CHAT_BOT_S;
 
@@ -82,35 +82,35 @@ typedef struct {
 ***********************const declaration********************
 ***********************************************************/
 const CHAT_WORK_MODE_INFO_T cAPP_WORK_HOLD = {
-    .mode = APP_CHAT_MODE_KEY_PRESS_HOLD_SINGLE,
-    .auido_mode = AI_AUDIO_MODE_MANUAL_SINGLE_TALK,
-    .mode_alert = AI_AUDIO_ALERT_LONG_KEY_TALK,
+    .mode         = APP_CHAT_MODE_KEY_PRESS_HOLD_SINGLE,
+    .auido_mode   = AI_AUDIO_MODE_MANUAL_SINGLE_TALK,
+    .mode_alert   = AI_AUDIO_ALERT_LONG_KEY_TALK,
     .display_text = HOLD_TALK,
-    .is_open = true,
+    .is_open      = true,
 };
 
 const CHAT_WORK_MODE_INFO_T cAPP_WORK_TRIG_VAD = {
-    .mode = APP_CHAT_MODE_KEY_TRIG_VAD_FREE,
-    .auido_mode = AI_AUDIO_WORK_VAD_FREE_TALK,
-    .mode_alert = AI_AUDIO_ALERT_KEY_TALK,
+    .mode         = APP_CHAT_MODE_KEY_TRIG_VAD_FREE,
+    .auido_mode   = AI_AUDIO_WORK_VAD_FREE_TALK,
+    .mode_alert   = AI_AUDIO_ALERT_KEY_TALK,
     .display_text = TRIG_TALK,
-    .is_open = false,
+    .is_open      = false,
 };
 
 const CHAT_WORK_MODE_INFO_T cAPP_WORK_WAKEUP_SINGLE = {
-    .mode = APP_CHAT_MODE_ASR_WAKEUP_SINGLE,
-    .auido_mode = AI_AUDIO_WORK_ASR_WAKEUP_SINGLE_TALK,
-    .mode_alert = AI_AUDIO_ALERT_WAKEUP_TALK,
+    .mode         = APP_CHAT_MODE_ASR_WAKEUP_SINGLE,
+    .auido_mode   = AI_AUDIO_WORK_ASR_WAKEUP_SINGLE_TALK,
+    .mode_alert   = AI_AUDIO_ALERT_WAKEUP_TALK,
     .display_text = WAKEUP_TALK,
-    .is_open = true,
+    .is_open      = true,
 };
 
 const CHAT_WORK_MODE_INFO_T cAPP_WORK_WAKEUP_FREE = {
-    .mode = APP_CHAT_MODE_ASR_WAKEUP_FREE,
-    .auido_mode = AI_AUDIO_WORK_ASR_WAKEUP_FREE_TALK,
-    .mode_alert = AI_AUDIO_ALERT_FREE_TALK,
+    .mode         = APP_CHAT_MODE_ASR_WAKEUP_FREE,
+    .auido_mode   = AI_AUDIO_WORK_ASR_WAKEUP_FREE_TALK,
+    .mode_alert   = AI_AUDIO_ALERT_FREE_TALK,
     .display_text = FREE_TALK,
-    .is_open = true,
+    .is_open      = true,
 };
 
 #if 0
@@ -156,9 +156,10 @@ static TDL_BUTTON_HANDLE sg_button_hdl = NULL;
 ***********************************************************/
 static void __app_ai_audio_evt_inform_cb(AI_AUDIO_EVENT_E event, uint8_t *data, uint32_t len, void *arg)
 {
-#if (defined(ENABLE_CHAT_DISPLAY) && (ENABLE_CHAT_DISPLAY == 1)) || (defined(ENABLE_CHAT_DISPLAY2) && (ENABLE_CHAT_DISPLAY2 == 1))
+#if (defined(ENABLE_CHAT_DISPLAY) && (ENABLE_CHAT_DISPLAY == 1)) ||                                                    \
+    (defined(ENABLE_CHAT_DISPLAY2) && (ENABLE_CHAT_DISPLAY2 == 1))
 #if !defined(ENABLE_GUI_STREAM_AI_TEXT) || (ENABLE_GUI_STREAM_AI_TEXT != 1)
-    static uint8_t *p_ai_text = NULL;
+    static uint8_t *p_ai_text   = NULL;
     static uint32_t ai_text_len = 0;
 #endif
 #endif
@@ -167,7 +168,8 @@ static void __app_ai_audio_evt_inform_cb(AI_AUDIO_EVENT_E event, uint8_t *data, 
     case AI_AUDIO_EVT_HUMAN_ASR_TEXT: {
         if (len > 0 && data) {
 // send asr text to display
-#if (defined(ENABLE_CHAT_DISPLAY) && (ENABLE_CHAT_DISPLAY == 1)) || (defined(ENABLE_CHAT_DISPLAY2) && (ENABLE_CHAT_DISPLAY2 == 1))
+#if (defined(ENABLE_CHAT_DISPLAY) && (ENABLE_CHAT_DISPLAY == 1)) ||                                                    \
+    (defined(ENABLE_CHAT_DISPLAY2) && (ENABLE_CHAT_DISPLAY2 == 1))
             app_display_send_msg(TY_DISPLAY_TP_USER_MSG, data, len);
 #else
             // Ubuntu console logging
@@ -176,7 +178,8 @@ static void __app_ai_audio_evt_inform_cb(AI_AUDIO_EVENT_E event, uint8_t *data, 
         }
     } break;
     case AI_AUDIO_EVT_AI_REPLIES_TEXT_START: {
-#if defined(ENABLE_CHAT_DISPLAY) && (ENABLE_CHAT_DISPLAY == 1) || (defined(ENABLE_CHAT_DISPLAY2) && (ENABLE_CHAT_DISPLAY2 == 1))
+#if defined(ENABLE_CHAT_DISPLAY) && (ENABLE_CHAT_DISPLAY == 1) ||                                                      \
+    (defined(ENABLE_CHAT_DISPLAY2) && (ENABLE_CHAT_DISPLAY2 == 1))
 #if defined(ENABLE_GUI_STREAM_AI_TEXT) && (ENABLE_GUI_STREAM_AI_TEXT == 1)
         app_display_send_msg(TY_DISPLAY_TP_ASSISTANT_MSG_STREAM_START, data, len);
 #else
@@ -204,7 +207,8 @@ static void __app_ai_audio_evt_inform_cb(AI_AUDIO_EVENT_E event, uint8_t *data, 
 #endif
     } break;
     case AI_AUDIO_EVT_AI_REPLIES_TEXT_DATA: {
-#if (defined(ENABLE_CHAT_DISPLAY) && (ENABLE_CHAT_DISPLAY == 1)) || (defined(ENABLE_CHAT_DISPLAY2) && (ENABLE_CHAT_DISPLAY2 == 1))
+#if (defined(ENABLE_CHAT_DISPLAY) && (ENABLE_CHAT_DISPLAY == 1)) ||                                                    \
+    (defined(ENABLE_CHAT_DISPLAY2) && (ENABLE_CHAT_DISPLAY2 == 1))
 #if defined(ENABLE_GUI_STREAM_AI_TEXT) && (ENABLE_GUI_STREAM_AI_TEXT == 1)
         app_display_send_msg(TY_DISPLAY_TP_ASSISTANT_MSG_STREAM_DATA, data, len);
 #else
@@ -221,7 +225,8 @@ static void __app_ai_audio_evt_inform_cb(AI_AUDIO_EVENT_E event, uint8_t *data, 
 #endif
     } break;
     case AI_AUDIO_EVT_AI_REPLIES_TEXT_END: {
-#if (defined(ENABLE_CHAT_DISPLAY) && (ENABLE_CHAT_DISPLAY == 1)) || (defined(ENABLE_CHAT_DISPLAY2) && (ENABLE_CHAT_DISPLAY2 == 1))
+#if (defined(ENABLE_CHAT_DISPLAY) && (ENABLE_CHAT_DISPLAY == 1)) ||                                                    \
+    (defined(ENABLE_CHAT_DISPLAY2) && (ENABLE_CHAT_DISPLAY2 == 1))
 #if defined(ENABLE_GUI_STREAM_AI_TEXT) && (ENABLE_GUI_STREAM_AI_TEXT == 1)
         app_display_send_msg(TY_DISPLAY_TP_ASSISTANT_MSG_STREAM_END, data, len);
 #else
@@ -244,7 +249,8 @@ static void __app_ai_audio_evt_inform_cb(AI_AUDIO_EVENT_E event, uint8_t *data, 
         if (emo) {
             if (emo->name) {
                 PR_DEBUG("emotion name:%s", emo->name);
-#if (defined(ENABLE_CHAT_DISPLAY) && (ENABLE_CHAT_DISPLAY == 1)) || (defined(ENABLE_CHAT_DISPLAY2) && (ENABLE_CHAT_DISPLAY2 == 1))
+#if (defined(ENABLE_CHAT_DISPLAY) && (ENABLE_CHAT_DISPLAY == 1)) ||                                                    \
+    (defined(ENABLE_CHAT_DISPLAY2) && (ENABLE_CHAT_DISPLAY2 == 1))
                 app_display_send_msg(TY_DISPLAY_TP_EMOTION, (uint8_t *)emo->name, strlen(emo->name));
 #endif
             }
@@ -260,17 +266,18 @@ static void __app_ai_audio_evt_inform_cb(AI_AUDIO_EVENT_E event, uint8_t *data, 
 
 #if defined(ENABLE_LED) && (ENABLE_LED == 1)
         TDL_LED_BLINK_CFG_T blink_cfg = {
-            .cnt = 2,
-            .start_stat = TDL_LED_ON,
-            .end_stat = TDL_LED_OFF,
-            .first_half_cycle_time = 100,
+            .cnt                    = 2,
+            .start_stat             = TDL_LED_ON,
+            .end_stat               = TDL_LED_OFF,
+            .first_half_cycle_time  = 100,
             .latter_half_cycle_time = 100,
         };
 
         tdl_led_blink(sg_led_hdl, &blink_cfg);
 #endif
 
-#if defined(ENABLE_GUI_STREAM_AI_TEXT) && (ENABLE_GUI_STREAM_AI_TEXT == 1) || (defined(ENABLE_CHAT_DISPLAY2) && (ENABLE_CHAT_DISPLAY2 == 1))
+#if defined(ENABLE_GUI_STREAM_AI_TEXT) && (ENABLE_GUI_STREAM_AI_TEXT == 1) ||                                          \
+    (defined(ENABLE_CHAT_DISPLAY2) && (ENABLE_CHAT_DISPLAY2 == 1))
         app_display_send_msg(TY_DISPLAY_TP_ASSISTANT_MSG_STREAM_END, data, len);
 #endif
     } break;
@@ -301,8 +308,11 @@ static void __app_ai_audio_state_inform_cb(AI_AUDIO_STATE_E state)
         tdl_led_set_status(sg_led_hdl, TDL_LED_OFF);
 #endif
 
-#if (defined(ENABLE_CHAT_DISPLAY) && (ENABLE_CHAT_DISPLAY == 1)) || (defined(ENABLE_CHAT_DISPLAY2) && (ENABLE_CHAT_DISPLAY2 == 1))
-        app_display_send_msg(TY_DISPLAY_TP_EMOTION, (uint8_t *)EMOJI_NEUTRAL, strlen(EMOJI_NEUTRAL));
+        // Lisa, change resting emojis here
+
+#if (defined(ENABLE_CHAT_DISPLAY) && (ENABLE_CHAT_DISPLAY == 1)) ||                                                    \
+    (defined(ENABLE_CHAT_DISPLAY2) && (ENABLE_CHAT_DISPLAY2 == 1))
+        app_display_send_msg(TY_DISPLAY_TP_EMOTION, (uint8_t *)EMOJI_NYAN, strlen(EMOJI_NYAN));
         app_display_send_msg(TY_DISPLAY_TP_STATUS, (uint8_t *)STANDBY, strlen(STANDBY));
 #else
         PR_NOTICE("State: STANDBY (Ready for next conversation)");
@@ -313,7 +323,8 @@ static void __app_ai_audio_state_inform_cb(AI_AUDIO_STATE_E state)
         tdl_led_set_status(sg_led_hdl, TDL_LED_ON);
 #endif
 
-#if (defined(ENABLE_CHAT_DISPLAY) && (ENABLE_CHAT_DISPLAY == 1)) || (defined(ENABLE_CHAT_DISPLAY2) && (ENABLE_CHAT_DISPLAY2 == 1))
+#if (defined(ENABLE_CHAT_DISPLAY) && (ENABLE_CHAT_DISPLAY == 1)) ||                                                    \
+    (defined(ENABLE_CHAT_DISPLAY2) && (ENABLE_CHAT_DISPLAY2 == 1))
         app_display_send_msg(TY_DISPLAY_TP_STATUS, (uint8_t *)LISTENING, strlen(LISTENING));
 #else
         PR_NOTICE("State: LISTENING (Recording audio...)");
@@ -325,7 +336,8 @@ static void __app_ai_audio_state_inform_cb(AI_AUDIO_STATE_E state)
 #endif
         break;
     case AI_AUDIO_STATE_AI_SPEAK:
-#if (defined(ENABLE_CHAT_DISPLAY) && (ENABLE_CHAT_DISPLAY == 1)) || (defined(ENABLE_CHAT_DISPLAY2) && (ENABLE_CHAT_DISPLAY2 == 1))
+#if (defined(ENABLE_CHAT_DISPLAY) && (ENABLE_CHAT_DISPLAY == 1)) ||                                                    \
+    (defined(ENABLE_CHAT_DISPLAY2) && (ENABLE_CHAT_DISPLAY2 == 1))
         app_display_send_msg(TY_DISPLAY_TP_STATUS, (uint8_t *)SPEAKING, strlen(SPEAKING));
 #else
         PR_NOTICE("State: AI_SPEAKING (Playing response...)");
@@ -426,11 +438,11 @@ static OPERATE_RET __app_open_button(void)
 {
     OPERATE_RET rt = OPRT_OK;
 
-    TDL_BUTTON_CFG_T button_cfg = {.long_start_valid_time = 3000,
-                                   .long_keep_timer = 1000,
-                                   .button_debounce_time = 50,
+    TDL_BUTTON_CFG_T button_cfg = {.long_start_valid_time     = 3000,
+                                   .long_keep_timer           = 1000,
+                                   .button_debounce_time      = 50,
                                    .button_repeat_valid_count = 2,
-                                   .button_repeat_valid_time = 500};
+                                   .button_repeat_valid_time  = 500};
     TUYA_CALL_ERR_RETURN(tdl_button_create(BUTTON_NAME, &button_cfg, &sg_button_hdl));
 
     tdl_button_event_register(sg_button_hdl, TDL_BUTTON_PRESS_DOWN, __app_button_function_cb);
@@ -555,10 +567,11 @@ void app_chat_bot_keyboard_event_handler(KEYBOARD_EVENT_E event)
 
 OPERATE_RET app_chat_bot_init(void)
 {
-    OPERATE_RET rt = OPRT_OK;
+    OPERATE_RET       rt = OPRT_OK;
     AI_AUDIO_CONFIG_T ai_audio_cfg;
 
-#if (defined(ENABLE_CHAT_DISPLAY) && (ENABLE_CHAT_DISPLAY == 1)) || ((defined(ENABLE_CHAT_DISPLAY2) && (ENABLE_CHAT_DISPLAY2 == 1)))
+#if (defined(ENABLE_CHAT_DISPLAY) && (ENABLE_CHAT_DISPLAY == 1)) ||                                                    \
+    ((defined(ENABLE_CHAT_DISPLAY2) && (ENABLE_CHAT_DISPLAY2 == 1)))
     TUYA_CALL_ERR_LOG(app_display_init());
 #endif
 
@@ -566,8 +579,8 @@ OPERATE_RET app_chat_bot_init(void)
     TUYA_CALL_ERR_LOG(app_camera_init());
 #endif
 
-    ai_audio_cfg.work_mode = sg_chat_bot.work->auido_mode;
-    ai_audio_cfg.evt_inform_cb = __app_ai_audio_evt_inform_cb;
+    ai_audio_cfg.work_mode       = sg_chat_bot.work->auido_mode;
+    ai_audio_cfg.evt_inform_cb   = __app_ai_audio_evt_inform_cb;
     ai_audio_cfg.state_inform_cb = __app_ai_audio_state_inform_cb;
 
     TUYA_CALL_ERR_RETURN(ai_audio_init(&ai_audio_cfg));
@@ -596,8 +609,8 @@ OPERATE_RET app_chat_bot_init(void)
 
 OPERATE_RET ai_audio_player_play_local_alert(AI_AUDIO_ALERT_TYPE_E type)
 {
-    OPERATE_RET rt = OPRT_OK;
-    char alert_id[64] = {0};
+    OPERATE_RET rt           = OPRT_OK;
+    char        alert_id[64] = {0};
 
     snprintf(alert_id, sizeof(alert_id), "alert_%d", type);
 
@@ -606,131 +619,131 @@ OPERATE_RET ai_audio_player_play_local_alert(AI_AUDIO_ALERT_TYPE_E type)
     switch (type) {
     case AI_AUDIO_ALERT_POWER_ON: {
 #if defined(ENABLE_LANGUAGE_ENGLISH) && (ENABLE_LANGUAGE_ENGLISH == 1)
-        uint8_t *power_on_data = (uint8_t *)media_src_prologue_en;
-        int power_on_data_len = sizeof(media_src_prologue_en);
+        uint8_t *power_on_data     = (uint8_t *)media_src_prologue_en;
+        int      power_on_data_len = sizeof(media_src_prologue_en);
 #else
-        uint8_t *power_on_data = (uint8_t *)media_src_prologue_zh;
-        int power_on_data_len = sizeof(media_src_prologue_zh);
+        uint8_t *power_on_data     = (uint8_t *)media_src_prologue_zh;
+        int      power_on_data_len = sizeof(media_src_prologue_zh);
 #endif
         rt = ai_audio_player_data_write(alert_id, power_on_data, power_on_data_len, 1);
     } break;
     case AI_AUDIO_ALERT_NOT_ACTIVE: {
 #if defined(ENABLE_LANGUAGE_ENGLISH) && (ENABLE_LANGUAGE_ENGLISH == 1)
-        uint8_t *not_active_data = (uint8_t *)media_src_network_conn_en;
-        int not_active_data_len = sizeof(media_src_network_conn_en);
+        uint8_t *not_active_data     = (uint8_t *)media_src_network_conn_en;
+        int      not_active_data_len = sizeof(media_src_network_conn_en);
 #else
-        uint8_t *not_active_data = (uint8_t *)media_src_network_conn_zh;
-        int not_active_data_len = sizeof(media_src_network_conn_zh);
+        uint8_t *not_active_data     = (uint8_t *)media_src_network_conn_zh;
+        int      not_active_data_len = sizeof(media_src_network_conn_zh);
 #endif
         rt = ai_audio_player_data_write(alert_id, not_active_data, not_active_data_len, 1);
     } break;
     case AI_AUDIO_ALERT_NETWORK_CFG: {
 #if defined(ENABLE_LANGUAGE_ENGLISH) && (ENABLE_LANGUAGE_ENGLISH == 1)
-        uint8_t *network_cfg_data = (uint8_t *)media_src_network_config_en;
-        int network_cfg_data_len = sizeof(media_src_network_config_en);
+        uint8_t *network_cfg_data     = (uint8_t *)media_src_network_config_en;
+        int      network_cfg_data_len = sizeof(media_src_network_config_en);
 #else
-        uint8_t *network_cfg_data = (uint8_t *)media_src_network_config_zh;
-        int network_cfg_data_len = sizeof(media_src_network_config_zh);
+        uint8_t *network_cfg_data     = (uint8_t *)media_src_network_config_zh;
+        int      network_cfg_data_len = sizeof(media_src_network_config_zh);
 #endif
         rt = ai_audio_player_data_write(alert_id, network_cfg_data, network_cfg_data_len, 1);
     } break;
     case AI_AUDIO_ALERT_NETWORK_CONNECTED: {
 #if defined(ENABLE_LANGUAGE_ENGLISH) && (ENABLE_LANGUAGE_ENGLISH == 1)
-        uint8_t *network_connected_data = (uint8_t *)media_src_network_conn_success_en;
-        int network_connected_data_len = sizeof(media_src_network_conn_success_en);
+        uint8_t *network_connected_data     = (uint8_t *)media_src_network_conn_success_en;
+        int      network_connected_data_len = sizeof(media_src_network_conn_success_en);
 #else
-        uint8_t *network_connected_data = (uint8_t *)media_src_network_conn_success_zh;
-        int network_connected_data_len = sizeof(media_src_network_conn_success_zh);
+        uint8_t *network_connected_data     = (uint8_t *)media_src_network_conn_success_zh;
+        int      network_connected_data_len = sizeof(media_src_network_conn_success_zh);
 #endif
         rt = ai_audio_player_data_write(alert_id, network_connected_data, network_connected_data_len, 1);
     } break;
     case AI_AUDIO_ALERT_NETWORK_FAIL: {
 #if defined(ENABLE_LANGUAGE_ENGLISH) && (ENABLE_LANGUAGE_ENGLISH == 1)
-        uint8_t *network_failed_data = (uint8_t *)media_src_network_conn_failed_en;
-        int network_failed_data_len = sizeof(media_src_network_conn_failed_en);
+        uint8_t *network_failed_data     = (uint8_t *)media_src_network_conn_failed_en;
+        int      network_failed_data_len = sizeof(media_src_network_conn_failed_en);
 #else
-        uint8_t *network_failed_data = (uint8_t *)media_src_network_conn_failed_zh;
-        int network_failed_data_len = sizeof(media_src_network_conn_failed_zh);
+        uint8_t *network_failed_data     = (uint8_t *)media_src_network_conn_failed_zh;
+        int      network_failed_data_len = sizeof(media_src_network_conn_failed_zh);
 #endif
         rt = ai_audio_player_data_write(alert_id, network_failed_data, network_failed_data_len, 1);
     } break;
     case AI_AUDIO_ALERT_NETWORK_DISCONNECT: {
 #if defined(ENABLE_LANGUAGE_ENGLISH) && (ENABLE_LANGUAGE_ENGLISH == 1)
-        uint8_t *network_reconfigure_data = (uint8_t *)media_src_network_reconfigure_en;
-        int network_reconfigure_data_len = sizeof(media_src_network_reconfigure_en);
+        uint8_t *network_reconfigure_data     = (uint8_t *)media_src_network_reconfigure_en;
+        int      network_reconfigure_data_len = sizeof(media_src_network_reconfigure_en);
 #else
-        uint8_t *network_reconfigure_data = (uint8_t *)media_src_network_reconfigure_zh;
-        int network_reconfigure_data_len = sizeof(media_src_network_reconfigure_zh);
+        uint8_t *network_reconfigure_data     = (uint8_t *)media_src_network_reconfigure_zh;
+        int      network_reconfigure_data_len = sizeof(media_src_network_reconfigure_zh);
 #endif
         rt = ai_audio_player_data_write(alert_id, network_reconfigure_data, network_reconfigure_data_len, 1);
     } break;
     case AI_AUDIO_ALERT_BATTERY_LOW: {
 #if defined(ENABLE_LANGUAGE_ENGLISH) && (ENABLE_LANGUAGE_ENGLISH == 1)
-        uint8_t *battery_low_data = (uint8_t *)media_src_low_battery_en;
-        int battery_low_data_len = sizeof(media_src_low_battery_en);
+        uint8_t *battery_low_data     = (uint8_t *)media_src_low_battery_en;
+        int      battery_low_data_len = sizeof(media_src_low_battery_en);
 #else
-        uint8_t *battery_low_data = (uint8_t *)media_src_low_battery_zh;
-        int battery_low_data_len = sizeof(media_src_low_battery_zh);
+        uint8_t *battery_low_data     = (uint8_t *)media_src_low_battery_zh;
+        int      battery_low_data_len = sizeof(media_src_low_battery_zh);
 #endif
         rt = ai_audio_player_data_write(alert_id, battery_low_data, battery_low_data_len, 1);
     } break;
     case AI_AUDIO_ALERT_PLEASE_AGAIN: {
 #if defined(ENABLE_LANGUAGE_ENGLISH) && (ENABLE_LANGUAGE_ENGLISH == 1)
-        uint8_t *please_again_data = (uint8_t *)media_src_please_again_en;
-        int please_again_data_len = sizeof(media_src_please_again_en);
+        uint8_t *please_again_data     = (uint8_t *)media_src_please_again_en;
+        int      please_again_data_len = sizeof(media_src_please_again_en);
 #else
-        uint8_t *please_again_data = (uint8_t *)media_src_please_again_zh;
-        int please_again_data_len = sizeof(media_src_please_again_zh);
+        uint8_t *please_again_data     = (uint8_t *)media_src_please_again_zh;
+        int      please_again_data_len = sizeof(media_src_please_again_zh);
 #endif
         rt = ai_audio_player_data_write(alert_id, please_again_data, please_again_data_len, 1);
     } break;
     case AI_AUDIO_ALERT_WAKEUP: {
 #if defined(ENABLE_LANGUAGE_ENGLISH) && (ENABLE_LANGUAGE_ENGLISH == 1)
-        uint8_t *wakeup_data = (uint8_t *)media_src_ai_en;
-        int wakeup_data_len = sizeof(media_src_ai_en);
+        uint8_t *wakeup_data     = (uint8_t *)media_src_ai_en;
+        int      wakeup_data_len = sizeof(media_src_ai_en);
 #else
-        uint8_t *wakeup_data = (uint8_t *)media_src_ai_zh;
-        int wakeup_data_len = sizeof(media_src_ai_zh);
+        uint8_t *wakeup_data     = (uint8_t *)media_src_ai_zh;
+        int      wakeup_data_len = sizeof(media_src_ai_zh);
 #endif
         rt = ai_audio_player_data_write(alert_id, wakeup_data, wakeup_data_len, 1);
     } break;
     case AI_AUDIO_ALERT_LONG_KEY_TALK: {
 #if defined(ENABLE_LANGUAGE_ENGLISH) && (ENABLE_LANGUAGE_ENGLISH == 1)
-        uint8_t *long_key_talk_data = (uint8_t *)media_src_long_press_en;
-        int long_key_talk_data_len = sizeof(media_src_long_press_en);
+        uint8_t *long_key_talk_data     = (uint8_t *)media_src_long_press_en;
+        int      long_key_talk_data_len = sizeof(media_src_long_press_en);
 #else
-        uint8_t *long_key_talk_data = (uint8_t *)media_src_long_press_zh;
-        int long_key_talk_data_len = sizeof(media_src_long_press_zh);
+        uint8_t *long_key_talk_data     = (uint8_t *)media_src_long_press_zh;
+        int      long_key_talk_data_len = sizeof(media_src_long_press_zh);
 #endif
         rt = ai_audio_player_data_write(alert_id, long_key_talk_data, long_key_talk_data_len, 1);
     } break;
     case AI_AUDIO_ALERT_KEY_TALK: {
 #if defined(ENABLE_LANGUAGE_ENGLISH) && (ENABLE_LANGUAGE_ENGLISH == 1)
-        uint8_t *key_talk_data = (uint8_t *)media_src_press_talk_en;
-        int key_talk_data_len = sizeof(media_src_press_talk_en);
+        uint8_t *key_talk_data     = (uint8_t *)media_src_press_talk_en;
+        int      key_talk_data_len = sizeof(media_src_press_talk_en);
 #else
-        uint8_t *key_talk_data = (uint8_t *)media_src_press_talk_zh;
-        int key_talk_data_len = sizeof(media_src_press_talk_zh);
+        uint8_t *key_talk_data     = (uint8_t *)media_src_press_talk_zh;
+        int      key_talk_data_len = sizeof(media_src_press_talk_zh);
 #endif
         rt = ai_audio_player_data_write(alert_id, key_talk_data, key_talk_data_len, 1);
     } break;
     case AI_AUDIO_ALERT_WAKEUP_TALK: {
 #if defined(ENABLE_LANGUAGE_ENGLISH) && (ENABLE_LANGUAGE_ENGLISH == 1)
-        uint8_t *wakeup_talk_data = (uint8_t *)media_src_wakeup_chat_en;
-        int wakeup_talk_data_len = sizeof(media_src_wakeup_chat_en);
+        uint8_t *wakeup_talk_data     = (uint8_t *)media_src_wakeup_chat_en;
+        int      wakeup_talk_data_len = sizeof(media_src_wakeup_chat_en);
 #else
-        uint8_t *wakeup_talk_data = (uint8_t *)media_src_wakeup_chat_zh;
-        int wakeup_talk_data_len = sizeof(media_src_wakeup_chat_zh);
+        uint8_t *wakeup_talk_data     = (uint8_t *)media_src_wakeup_chat_zh;
+        int      wakeup_talk_data_len = sizeof(media_src_wakeup_chat_zh);
 #endif
         rt = ai_audio_player_data_write(alert_id, wakeup_talk_data, wakeup_talk_data_len, 1);
     } break;
     case AI_AUDIO_ALERT_FREE_TALK: {
 #if defined(ENABLE_LANGUAGE_ENGLISH) && (ENABLE_LANGUAGE_ENGLISH == 1)
-        uint8_t *free_talk_data = (uint8_t *)media_src_free_chat_en;
-        int free_talk_data_len = sizeof(media_src_free_chat_en);
+        uint8_t *free_talk_data     = (uint8_t *)media_src_free_chat_en;
+        int      free_talk_data_len = sizeof(media_src_free_chat_en);
 #else
-        uint8_t *free_talk_data = (uint8_t *)media_src_free_chat_zh;
-        int free_talk_data_len = sizeof(media_src_free_chat_zh);
+        uint8_t *free_talk_data     = (uint8_t *)media_src_free_chat_zh;
+        int      free_talk_data_len = sizeof(media_src_free_chat_zh);
 #endif
         rt = ai_audio_player_data_write(alert_id, free_talk_data, free_talk_data_len, 1);
     } break;

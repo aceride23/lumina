@@ -40,7 +40,6 @@
 ***********************variable define**********************
 ***********************************************************/
 
-
 /***********************************************************
 ***********************function define**********************
 ***********************************************************/
@@ -60,14 +59,21 @@ void user_main(void)
 
     lv_vendor_init(DISPLAY_NAME);
 
-    LV_IMG_DECLARE(tuya_gif2);
-    lv_obj_t * img;
+    LV_IMG_DECLARE(nyan_cat);
+    lv_obj_t *img;
 
     img = lv_gif_create(lv_scr_act());
-    lv_gif_set_src(img, &tuya_gif2);
+    lv_gif_set_src(img, &nyan_cat);
     lv_obj_align(img, LV_ALIGN_CENTER, 0, 0);
 
-    lv_vendor_start(5, 1024*8);
+    /* Scale to fill 466x466 screen */
+    /* Zoom factor: 256 is 1x. Target 466px */
+    // if (practice_1.header.w > 0) {
+    //     uint16_t zoom = (466 * 256) / practice_1.header.w;
+    //     lv_img_set_zoom(img, zoom);
+    // }
+
+    lv_vendor_start(5, 1024 * 8);
 }
 
 /**
@@ -99,7 +105,7 @@ static THREAD_HANDLE ty_app_thread = NULL;
  */
 static void tuya_app_thread(void *arg)
 {
-    (void) arg;
+    (void)arg;
 
     user_main();
 
@@ -110,9 +116,9 @@ static void tuya_app_thread(void *arg)
 void tuya_app_main(void)
 {
     THREAD_CFG_T thrd_param = {0};
-    thrd_param.stackDepth = 1024 * 4;
-    thrd_param.priority = THREAD_PRIO_1;
-    thrd_param.thrdname = "tuya_app_main";
+    thrd_param.stackDepth   = 1024 * 4;
+    thrd_param.priority     = THREAD_PRIO_1;
+    thrd_param.thrdname     = "tuya_app_main";
     tal_thread_create_and_start(&ty_app_thread, NULL, NULL, tuya_app_thread, NULL, &thrd_param);
 }
 #endif

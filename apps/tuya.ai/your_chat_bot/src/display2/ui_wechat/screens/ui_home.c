@@ -151,9 +151,9 @@ void ui_home_screen_init(void)
     lv_obj_set_style_pad_bottom(ui_home_status_bar, 3, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_home_emoji = lv_image_create(ui_home_status_bar);
-    lv_image_set_src(ui_home_emoji, &ui_img_image_emoji_twemoji32_neutral_32_png);
-    lv_obj_set_width(ui_home_emoji, LV_SIZE_CONTENT);  /// 1
-    lv_obj_set_height(ui_home_emoji, LV_SIZE_CONTENT); /// 1
+    lv_image_set_src(ui_home_emoji, &ui_img_image_emoji_twemoji32_angry_32_png); // changing this
+    lv_obj_set_width(ui_home_emoji, LV_SIZE_CONTENT);                            /// 1
+    lv_obj_set_height(ui_home_emoji, LV_SIZE_CONTENT);                           /// 1
     lv_obj_set_align(ui_home_emoji, LV_ALIGN_CENTER);
     lv_obj_add_flag(ui_home_emoji, LV_OBJ_FLAG_CLICKABLE);     /// Flags
     lv_obj_remove_flag(ui_home_emoji, LV_OBJ_FLAG_SCROLLABLE); /// Flags
@@ -228,6 +228,7 @@ typedef struct {
     const void *emotion_image_src;
 } UI_HOME_EMOTION_T;
 
+// Lisa, change here
 static UI_HOME_EMOTION_T sg_home_emotion_list[] = {
     {
         .emotion_str       = "NEUTRAL",
