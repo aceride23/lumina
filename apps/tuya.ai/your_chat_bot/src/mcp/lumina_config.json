@@ -1,0 +1,33 @@
+{
+    "sentiment": {
+        "model": "distilbert-base-uncased-finetuned-sst-2-english",
+        "joy_threshold": 0.7,
+        "archive_threshold": 0.5,
+        "use_openai_fallback": false
+    },
+    "audio": {
+        "max_duration_seconds": 120,
+        "format": "wav",
+        "sample_rate": 16000,
+        "channels": 1
+    },
+    "speech_to_text": {
+        "model": "base",
+        "language": "en",
+        "use_openai_api": false
+    },
+    "retrieval": {
+        "default_mode": "random_boost",
+        "boost_weight_exponent": 2.0,
+        "time_travel_window_days": 3
+    },
+    "storage": {
+        "database_url": "sqlite:///lumina_memories.db",
+        "audio_storage_path": "./audio_memories",
+        "use_cloud_backup": false
+    },
+    "analytics": {
+        "default_time_period": "last_month",
+        "min_memories_for_insights": 10
+    }
+}

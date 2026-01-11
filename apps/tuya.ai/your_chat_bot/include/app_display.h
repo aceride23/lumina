@@ -31,6 +31,7 @@ typedef uint8_t UI_WIFI_STATUS_E;
 #define UI_WIFI_STATUS_FAIR         2
 #define UI_WIFI_STATUS_WEAK         3
 
+// Lisa, define emotions here
 #define EMOJI_NEUTRAL      "NEUTRAL"
 #define EMOJI_SAD          "SAD"
 #define EMOJI_ANGRY        "ANGRY"
@@ -44,6 +45,7 @@ typedef uint8_t UI_WIFI_STATUS_E;
 #define EMOJI_ANNOYED      "ANNOYED"
 #define EMOJI_YAWN         "YAWN"
 #define EMOJI_NYAN         "NYAN"
+#define EMOJI_GOLDEN       "GOLDEN"
 
 /***********************************************************
 ***********************typedef define***********************

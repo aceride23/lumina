@@ -14,6 +14,9 @@
  *
  */
 
+#define GIF_FILE_1 "nyan_cat.bin"
+#define GIF_FILE_2 "golden_firefly.bin"
+
 #include "tuya_cloud_types.h"
 
 #include <assert.h>
@@ -24,8 +27,11 @@
 #include "tuya_iot_dp.h"
 #include "netmgr.h"
 #include "tkl_output.h"
+#include "tkl_fs.h"
 #include "tal_cli.h"
 #include "tuya_authorize.h"
+#include "tkl_pinmux.h"
+#include "tkl_i2c.h"
 #if defined(ENABLE_WIFI) && (ENABLE_WIFI == 1)
 #include "netconn_wifi.h"
 #else
@@ -39,11 +45,13 @@
 #include "lwip_init.h"
 #endif
 
-#if defined(ENABLE_CHAT_DISPLAY) && (ENABLE_CHAT_DISPLAY == 1) || defined(ENABLE_CHAT_DISPLAY2) && (ENABLE_CHAT_DISPLAY2 == 1)
+#if defined(ENABLE_CHAT_DISPLAY) && (ENABLE_CHAT_DISPLAY == 1) ||                                                      \
+    defined(ENABLE_CHAT_DISPLAY2) && (ENABLE_CHAT_DISPLAY2 == 1)
 #include "app_display.h"
 #endif
 
 #include "board_com_api.h"
+#include "qmi8658.h"
 
 #include "app_chat_bot.h"
 #include "ai_audio.h"
@@ -69,6 +77,14 @@ tuya_iot_license_t license;
 #endif
 
 #define DPID_VOLUME 3
+
+#ifndef EXAMPLE_I2C_SCL_PIN
+#define EXAMPLE_I2C_SCL_PIN TUYA_GPIO_NUM_20
+#endif
+
+#ifndef EXAMPLE_I2C_SDA_PIN
+#define EXAMPLE_I2C_SDA_PIN TUYA_GPIO_NUM_21
+#endif
 
 static uint8_t _need_reset = 0;
 
@@ -137,12 +153,12 @@ OPERATE_RET audio_dp_obj_proc(dp_obj_recv_t *dpobj)
 OPERATE_RET ai_audio_volume_upload(void)
 {
     tuya_iot_client_t *client = tuya_iot_client_get();
-    dp_obj_t dp_obj = {0};
+    dp_obj_t           dp_obj = {0};
 
     uint8_t volume = ai_audio_get_volume();
 
-    dp_obj.id = DPID_VOLUME;
-    dp_obj.type = PROP_VALUE;
+    dp_obj.id             = DPID_VOLUME;
+    dp_obj.type           = PROP_VALUE;
     dp_obj.value.dp_value = volume;
 
     PR_DEBUG("DP upload volume:%d", volume);
@@ -248,8 +264,8 @@ void user_event_handler_on(tuya_iot_client_t *client, tuya_event_msg_t *event)
             PR_DEBUG("devid.%s", dpraw->devid);
         }
 
-        uint32_t index = 0;
-        dp_raw_t *dp = &dpraw->dp;
+        uint32_t  index = 0;
+        dp_raw_t *dp    = &dpraw->dp;
         PR_DEBUG("dpid:%d type:RAW len:%d data:", dp->id, dp->len);
         for (index = 0; index < dp->len; index++) {
             PR_DEBUG_RAW("%02x", dp->data[index]);
@@ -262,6 +278,48 @@ void user_event_handler_on(tuya_iot_client_t *client, tuya_event_msg_t *event)
     default:
         break;
     }
+}
+
+// I2C
+OPERATE_RET dev_i2c_init()
+{
+    TUYA_IIC_BASE_CFG_T cfg;
+
+    tkl_io_pinmux_config(EXAMPLE_I2C_SCL_PIN, TUYA_IIC0_SCL);
+    tkl_io_pinmux_config(EXAMPLE_I2C_SDA_PIN, TUYA_IIC0_SDA);
+
+    /*i2c init*/
+    cfg.role       = TUYA_IIC_MODE_MASTER;
+    cfg.speed      = TUYA_IIC_BUS_SPEED_100K;
+    cfg.addr_width = TUYA_IIC_ADDRESS_7BIT;
+
+    OPERATE_RET ret = tkl_i2c_init(TUYA_I2C_NUM_0, &cfg);
+    if (OPRT_OK != ret) {
+        PR_ERR("i2c init fail, err<%d>!", ret);
+    }
+    return ret;
+}
+
+OPERATE_RET dev_i2c_write(uint8_t addr, uint8_t reg, uint8_t value)
+{
+    uint8_t data[2] = {reg, value};
+    return tkl_i2c_master_send(TUYA_I2C_NUM_0, addr, data, 2, FALSE);
+}
+
+OPERATE_RET dev_i2c_write_nbytes(uint8_t addr, uint8_t *pdata, uint32_t len)
+{
+    return tkl_i2c_master_send(TUYA_I2C_NUM_0, addr, pdata, len, FALSE);
+}
+
+OPERATE_RET dev_i2c_read_nbytes(uint8_t addr, uint8_t reg, uint8_t *pdata, uint32_t len)
+{
+    tkl_i2c_master_send(TUYA_I2C_NUM_0, addr, &reg, 1, FALSE);
+    return tkl_i2c_master_receive(TUYA_I2C_NUM_0, addr, pdata, len, FALSE);
+}
+
+OPERATE_RET dev_i2c_read_only_nbytes(uint8_t addr, uint8_t *pdata, uint32_t len)
+{
+    return tkl_i2c_master_receive(TUYA_I2C_NUM_0, addr, pdata, len, FALSE);
 }
 
 /**
@@ -302,7 +360,7 @@ void user_main(void)
 
     tal_kv_init(&(tal_kv_cfg_t){
         .seed = "vmlkasdh93dlvlcy",
-        .key = "dflfuap134ddlduq",
+        .key  = "dflfuap134ddlduq",
     });
     tal_sw_timer_init();
     tal_workq_init();
@@ -312,8 +370,51 @@ void user_main(void)
 
     reset_netconfig_start();
 
+    // I2C
+    dev_i2c_init();
+
+    // SD Card initialization (1-bit mode)
+    tkl_io_pinmux_config(TUYA_GPIO_NUM_14, TUYA_SDIO_HOST_CLK);
+    tkl_io_pinmux_config(TUYA_GPIO_NUM_15, TUYA_SDIO_HOST_CMD);
+    tkl_io_pinmux_config(TUYA_GPIO_NUM_16, TUYA_SDIO_HOST_D0);
+    if (OPRT_OK != tkl_fs_mount("/sdcard", DEV_SDCARD)) {
+        PR_ERR("Mount SD card failed!");
+    } else {
+        PR_NOTICE("Mount SD card success at /sdcard");
+
+        // List files for verification
+        TUYA_DIR dir;
+        if (0 == tkl_dir_open("/sdcard", &dir)) {
+            PR_NOTICE("SD card root content:");
+            TUYA_FILEINFO info;
+            while (tkl_dir_read(dir, &info) == 0) {
+                const char *name;
+                BOOL_T      is_dir;
+                tkl_dir_name(info, &name);
+                tkl_dir_is_directory(info, &is_dir);
+                PR_NOTICE("  - %s (%s)", name, is_dir ? "DIR" : "FILE");
+            }
+            tkl_dir_close(dir);
+        } else {
+            PR_ERR("Failed to open /sdcard directory");
+        }
+    }
+
+    // QMI
+    qmi8658_dev_t qmi_dev;
+    qmi8658_init(&qmi_dev, QMI8658_ADDRESS_HIGH);
+    qmi8658_set_accel_range(&qmi_dev, QMI8658_ACCEL_RANGE_8G);
+    qmi8658_set_accel_odr(&qmi_dev, QMI8658_ACCEL_ODR_1000HZ);
+    qmi8658_set_gyro_range(&qmi_dev, QMI8658_GYRO_RANGE_512DPS);
+    qmi8658_set_gyro_odr(&qmi_dev, QMI8658_GYRO_ODR_1000HZ);
+
+    qmi8658_set_accel_unit_mps2(&qmi_dev, true);
+    qmi8658_set_gyro_unit_rads(&qmi_dev, true);
+
+    qmi8658_set_display_precision(&qmi_dev, 4);
+
     if (OPRT_OK != tuya_authorize_read(&license)) {
-        license.uuid = TUYA_OPENSDK_UUID;
+        license.uuid    = TUYA_OPENSDK_UUID;
         license.authkey = TUYA_OPENSDK_AUTHKEY;
         PR_WARN("Replace the TUYA_OPENSDK_UUID and TUYA_OPENSDK_AUTHKEY contents, otherwise the demo cannot work.\n \
                 Visit https://platform.tuya.com/purchase/index?type=6 to get the open-sdk uuid and authkey.");
@@ -322,9 +423,9 @@ void user_main(void)
     /* Initialize Tuya device configuration */
     ret = tuya_iot_init(&ai_client, &(const tuya_iot_config_t){
                                         .software_ver = PROJECT_VERSION,
-                                        .productkey = TUYA_PRODUCT_ID,
-                                        .uuid = license.uuid,
-                                        .authkey = license.authkey,
+                                        .productkey   = TUYA_PRODUCT_ID,
+                                        .uuid         = license.uuid,
+                                        .authkey      = license.authkey,
                                         // .firmware_key      = TUYA_DEVICE_FIRMWAREKEY,
                                         .event_handler = user_event_handler_on,
                                         .network_check = user_network_check,
@@ -378,6 +479,12 @@ void user_main(void)
     for (;;) {
         /* Loop to receive packets, and handles client keepalive */
         tuya_iot_yield(&ai_client);
+
+        float x, y, z;
+        if (OPRT_OK == qmi8658_read_accel(&qmi_dev, &x, &y, &z)) {
+            PR_DEBUG("ACCEL: X: %.2f, Y: %.2f, Z: %.2f", x, y, z);
+        }
+        tal_system_sleep(100);
     }
 }
 
@@ -418,9 +525,9 @@ void tuya_app_main(void)
     tkl_system_psram_malloc_force_set(TRUE);
 
     THREAD_CFG_T thrd_param = {0};
-    thrd_param.stackDepth = 4096;
-    thrd_param.priority = 4;
-    thrd_param.thrdname = "tuya_app_main";
+    thrd_param.stackDepth   = 4096;
+    thrd_param.priority     = 4;
+    thrd_param.thrdname     = "tuya_app_main";
     tal_thread_create_and_start(&ty_app_thread, NULL, NULL, tuya_app_thread, NULL, &thrd_param);
 }
 #endif

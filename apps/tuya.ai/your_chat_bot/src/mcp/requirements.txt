@@ -1,0 +1,33 @@
+# Lumina MCP Server Dependencies
+
+# Core MCP SDK
+# (Assumes tuya-mcp-sdk is already installed)
+
+# AI/ML for sentiment analysis
+transformers>=4.30.0
+torch>=2.0.0
+sentencepiece>=0.1.99
+
+# Speech-to-Text (using OpenAI Whisper)
+openai-whisper>=20230314
+
+# Database
+sqlalchemy>=2.0.0
+alembic>=1.11.0
+
+# Date/Time utilities
+python-dateutil>=2.8.0
+
+# Data validation
+pydantic>=2.0.0
+
+# Audio processing
+librosa>=0.10.0
+soundfile>=0.12.0
+
+# Utilities
+numpy>=1.24.0
+python-dotenv>=1.0.0
+
+# Optional: for OpenAI API fallback
+openai>=1.0.0

@@ -127,6 +127,9 @@ OPERATE_RET app_display_init(void)
     // lvgl initialization
     TUYA_CALL_ERR_RETURN(tuya_lvgl_init());
 
+    extern void lv_tuya_fs_init(void);
+    lv_tuya_fs_init();
+
     TUYA_CALL_ERR_RETURN(tal_queue_create_init(&sg_app_display.queue_hdl, sizeof(DISPLAY_MSG_T), 8));
 
     THREAD_CFG_T cfg = {

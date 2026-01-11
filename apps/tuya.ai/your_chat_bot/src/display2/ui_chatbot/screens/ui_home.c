@@ -9,6 +9,7 @@
 #include <stdint.h>
 #include <string.h>
 #include "lang_config.h"
+#include "app_chat_bot.h"
 
 // Lisa, declare gif here
 LV_IMAGE_DECLARE(gif_neutral);
@@ -16,10 +17,11 @@ LV_IMAGE_DECLARE(gif_happy);
 LV_IMAGE_DECLARE(gif_sad);
 LV_IMAGE_DECLARE(gif_angry);
 LV_IMAGE_DECLARE(gif_yawn);
-LV_IMAGE_DECLARE(nyan_cat);
+// LV_IMAGE_DECLARE(nyan_cat);
 LV_IMAGE_DECLARE(gif_surprised);
 LV_IMAGE_DECLARE(gif_confused);
 LV_IMAGE_DECLARE(gif_thinking);
+// LV_IMAGE_DECLARE(golden_firefly);
 
 lv_obj_t *ui_home                     = NULL;
 lv_obj_t *ui_emoji_container          = NULL;
@@ -38,6 +40,9 @@ void ui_event_home(lv_event_t *e)
     }
     if (event_code == LV_EVENT_SCREEN_LOADED) {
         home_screen_loaded(e);
+    }
+    if (event_code == LV_EVENT_CLICKED) {
+        app_chat_bot_trigger_start();
     }
     if (event_code == LV_EVENT_SCREEN_UNLOADED) {
         home_screen_unloaded(e);
@@ -259,7 +264,11 @@ static UI_HOME_EMOTION_T sg_home_emotion_list[] = {
     },
     {
         .emotion_str = "NYAN",
-        .emotion_gif = &nyan_cat,
+        .emotion_gif = "S:nyan_cat.gif", // Load from SD card root
+    },
+    {
+        .emotion_str = "GOLDEN",
+        .emotion_gif = &gif_happy, // Use built-in happy gif (change to your preference)
     },
 };
 

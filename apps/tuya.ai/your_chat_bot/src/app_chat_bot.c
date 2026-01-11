@@ -13,6 +13,9 @@
 #include "tal_api.h"
 #include "tuya_ringbuf.h"
 
+#define GIF_FILE_1 "nyan_cat.bin"
+#define GIF_FILE_2 "golden_firefly.bin"
+
 #if defined(ENABLE_BUTTON) && (ENABLE_BUTTON == 1)
 #include "tdl_button_manage.h"
 #endif
@@ -312,7 +315,8 @@ static void __app_ai_audio_state_inform_cb(AI_AUDIO_STATE_E state)
 
 #if (defined(ENABLE_CHAT_DISPLAY) && (ENABLE_CHAT_DISPLAY == 1)) ||                                                    \
     (defined(ENABLE_CHAT_DISPLAY2) && (ENABLE_CHAT_DISPLAY2 == 1))
-        app_display_send_msg(TY_DISPLAY_TP_EMOTION, (uint8_t *)EMOJI_NYAN, strlen(EMOJI_NYAN));
+        // app_display_send_msg(TY_DISPLAY_TP_EMOTION, (uint8_t *)EMOJI_GOLDEN, strlen(EMOJI_GOLDEN));
+        app_display_send_msg(TY_DISPLAY_TP_EMOTION, (uint8_t *)EMOJI_GOLDEN, strlen(EMOJI_GOLDEN));
         app_display_send_msg(TY_DISPLAY_TP_STATUS, (uint8_t *)STANDBY, strlen(STANDBY));
 #else
         PR_NOTICE("State: STANDBY (Ready for next conversation)");
@@ -381,8 +385,13 @@ static void __app_button_single_click_cb(void *data)
         PR_DEBUG("button single click wakeup");
     } else {
         __app_chat_bot_enable(true);
-        PR_DEBUG("button single click enable");
     }
+}
+
+void app_chat_bot_trigger_start(void)
+{
+    tal_workq_schedule(WORKQ_SYSTEM, __app_button_single_click_cb, NULL);
+    PR_NOTICE("Screen Tap: Triggering voice assistant");
 }
 
 static void __app_button_function_cb(char *name, TDL_BUTTON_TOUCH_EVENT_E event, void *argc)
