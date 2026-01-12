@@ -68,6 +68,9 @@ typedef enum {
     TY_DISPLAY_TP_NETWORK,
     TY_DISPLAY_TP_CHAT_MODE,
 
+    // GIF overlay for shake detection
+    TY_DISPLAY_TP_GIF_OVERLAY,
+
     TY_DISPLAY_TP_MAX
 } TY_DISPLAY_TYPE_E;
 

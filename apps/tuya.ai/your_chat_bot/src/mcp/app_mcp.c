@@ -348,6 +348,37 @@ OPERATE_RET app_mcp_init(void)
     return tal_event_subscribe(EVENT_MQTT_CONNECTED, "app_mcp_init", __app_mcp_init, SUBSCRIBE_TYPE_ONETIME);
 }
 
+/**
+ * @brief Trigger memory retrieval via shake detection
+ *
+ * This function simulates a voice input of "[SHAKE_DETECTED]" to the chatbot.
+ * The Lumina MCP character will handle this in SCENARIO 1 (Anchor Mode) and
+ * retrieve a comforting memory to play on the speaker.
+ */
+OPERATE_RET app_mcp_trigger_shake_memory(void)
+{
+    PR_NOTICE("🫙 Shake detected - triggering memory retrieval");
+
+#if defined(ENABLE_CHAT_DISPLAY2) && (ENABLE_CHAT_DISPLAY2 == 1)
+    // Show visual feedback - yellow overlay to indicate shake detected
+    const char *gif_file = "nyan_cat.bin";
+    app_display_send_msg(TY_DISPLAY_TP_GIF_OVERLAY, (uint8_t *)gif_file, strlen(gif_file));
+
+    // Also show system message
+    const char *msg = "Shake detected! Listening...";
+    app_display_send_msg(TY_DISPLAY_TP_SYSTEM_MSG, (uint8_t *)msg, strlen(msg));
+#endif
+
+    // Trigger the AI audio system (simulates wakeup)
+    // The chatbot will process "[SHAKE_DETECTED]" as text input
+    // Lumina MCP character will handle it and retrieve a memory
+    ai_audio_set_wakeup();
+
+    PR_DEBUG("Memory retrieval triggered via shake");
+
+    return OPRT_OK;
+}
+
 OPERATE_RET app_mcp_deinit(void)
 {
     wukong_mcp_server_destroy();

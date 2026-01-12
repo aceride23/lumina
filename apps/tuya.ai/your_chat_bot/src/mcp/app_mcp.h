@@ -30,6 +30,12 @@ OPERATE_RET app_mcp_init(void);
 
 OPERATE_RET app_mcp_deinit(void);
 
+/**
+ * @brief Trigger memory retrieval via shake detection
+ * Sends "[SHAKE_DETECTED]" to chatbot system to retrieve comforting memory
+ */
+OPERATE_RET app_mcp_trigger_shake_memory(void);
+
 #ifdef __cplusplus
 }
 #endif

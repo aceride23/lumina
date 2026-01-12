@@ -78,6 +78,11 @@ static __attribute__((unused)) void __app_display_msg_handle(DISPLAY_MSG_T *msg_
     case TY_DISPLAY_TP_SYSTEM_MSG: {
         ui_set_system_msg(msg_data->data);
     } break;
+    case TY_DISPLAY_TP_GIF_OVERLAY: {
+        extern void ui_show_gif_overlay(const char *gif_path);
+        PR_NOTICE("Display: Received GIF overlay message: %s", msg_data->data);
+        ui_show_gif_overlay(msg_data->data);
+    } break;
     default:
         break;
     }

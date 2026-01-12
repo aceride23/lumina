@@ -17,6 +17,7 @@
 #define GIF_FILE_1 "nyan_cat.bin"
 #define GIF_FILE_2 "golden_firefly.bin"
 
+#include <math.h>
 #include "tuya_cloud_types.h"
 
 #include <assert.h>
@@ -54,6 +55,7 @@
 #include "qmi8658.h"
 
 #include "app_chat_bot.h"
+#include "app_mcp.h"
 #include "ai_audio.h"
 #include "reset_netcfg.h"
 #include "app_system_info.h"
@@ -78,6 +80,11 @@ tuya_iot_license_t license;
 
 #define DPID_VOLUME 3
 
+// Shake detection parameters
+#define SHAKE_THRESHOLD      20.0f // m/s² - threshold for detecting shake
+#define SHAKE_COOLDOWN_MS    3000  // Cooldown period between shake detections (3 seconds)
+#define ACCEL_SAMPLE_RATE_MS 20    // Sample accelerometer at 50Hz
+
 #ifndef EXAMPLE_I2C_SCL_PIN
 #define EXAMPLE_I2C_SCL_PIN TUYA_GPIO_NUM_20
 #endif
@@ -87,6 +94,11 @@ tuya_iot_license_t license;
 #endif
 
 static uint8_t _need_reset = 0;
+
+// Global QMI device for accelerometer thread
+static qmi8658_dev_t g_qmi_dev;
+static THREAD_HANDLE g_accel_thread         = NULL;
+static volatile bool g_accel_thread_running = false;
 
 /**
  * @brief user defined log output api, in this demo, it will use uart0 as log-tx
@@ -164,6 +176,62 @@ OPERATE_RET ai_audio_volume_upload(void)
     PR_DEBUG("DP upload volume:%d", volume);
 
     return tuya_iot_dp_obj_report(client, client->activate.devid, &dp_obj, 1, 0);
+}
+
+/**
+ * @brief Accelerometer monitoring thread for shake detection
+ *
+ * @param arg Thread arguments (unused)
+ * @return void
+ */
+static void accel_monitor_thread(void *arg)
+{
+    (void)arg;
+
+    float    prev_magnitude  = 0.0f;
+    uint32_t last_shake_time = 0;
+
+    PR_NOTICE("Accelerometer monitoring thread started");
+    g_accel_thread_running = true;
+
+    while (g_accel_thread_running) {
+        float x, y, z;
+
+        if (OPRT_OK == qmi8658_read_accel(&g_qmi_dev, &x, &y, &z)) {
+            // Calculate magnitude of acceleration vector
+            float magnitude = sqrtf(x * x + y * y + z * z);
+
+            // Calculate delta (change in magnitude)
+            float delta = fabsf(magnitude - prev_magnitude);
+
+            // Get current time
+            uint32_t current_time = tal_system_get_millisecond();
+
+            // Check if shake detected (large delta) and cooldown period has passed
+            if (delta > SHAKE_THRESHOLD && (current_time - last_shake_time) > SHAKE_COOLDOWN_MS) {
+
+                PR_NOTICE("*** SHAKE DETECTED! *** Delta: %.2f m/s²", delta);
+                PR_NOTICE("Accel: X=%.2f, Y=%.2f, Z=%.2f, Mag=%.2f", x, y, z, magnitude);
+
+                // Trigger memory retrieval via MCP
+                app_mcp_trigger_shake_memory();
+
+                // GIF overlay code kept as backup (commented out)
+                // const char *gif_file = (tal_system_get_random(100) > 50) ? GIF_FILE_1 : GIF_FILE_2;
+                // app_display_send_msg(TY_DISPLAY_TP_GIF_OVERLAY, (uint8_t *)gif_file, strlen(gif_file));
+
+                last_shake_time = current_time;
+            }
+
+            prev_magnitude = magnitude;
+        }
+
+        tal_system_sleep(ACCEL_SAMPLE_RATE_MS);
+    }
+
+    PR_NOTICE("Accelerometer monitoring thread stopped");
+    tal_thread_delete(g_accel_thread);
+    g_accel_thread = NULL;
 }
 
 /**
@@ -400,18 +468,17 @@ void user_main(void)
         }
     }
 
-    // QMI
-    qmi8658_dev_t qmi_dev;
-    qmi8658_init(&qmi_dev, QMI8658_ADDRESS_HIGH);
-    qmi8658_set_accel_range(&qmi_dev, QMI8658_ACCEL_RANGE_8G);
-    qmi8658_set_accel_odr(&qmi_dev, QMI8658_ACCEL_ODR_1000HZ);
-    qmi8658_set_gyro_range(&qmi_dev, QMI8658_GYRO_RANGE_512DPS);
-    qmi8658_set_gyro_odr(&qmi_dev, QMI8658_GYRO_ODR_1000HZ);
+    // QMI - Initialize accelerometer (using global device for thread access)
+    qmi8658_init(&g_qmi_dev, QMI8658_ADDRESS_HIGH);
+    qmi8658_set_accel_range(&g_qmi_dev, QMI8658_ACCEL_RANGE_8G);
+    qmi8658_set_accel_odr(&g_qmi_dev, QMI8658_ACCEL_ODR_1000HZ);
+    qmi8658_set_gyro_range(&g_qmi_dev, QMI8658_GYRO_RANGE_512DPS);
+    qmi8658_set_gyro_odr(&g_qmi_dev, QMI8658_GYRO_ODR_1000HZ);
 
-    qmi8658_set_accel_unit_mps2(&qmi_dev, true);
-    qmi8658_set_gyro_unit_rads(&qmi_dev, true);
+    qmi8658_set_accel_unit_mps2(&g_qmi_dev, true);
+    qmi8658_set_gyro_unit_rads(&g_qmi_dev, true);
 
-    qmi8658_set_display_precision(&qmi_dev, 4);
+    qmi8658_set_display_precision(&g_qmi_dev, 4);
 
     if (OPRT_OK != tuya_authorize_read(&license)) {
         license.uuid    = TUYA_OPENSDK_UUID;
@@ -476,14 +543,22 @@ void user_main(void)
 
     reset_netconfig_check();
 
+    // Start accelerometer monitoring thread for shake detection
+    THREAD_CFG_T accel_cfg = {
+        .thrdname   = "accel_monitor",
+        .priority   = THREAD_PRIO_3,
+        .stackDepth = 1024 * 2,
+    };
+    ret = tal_thread_create_and_start(&g_accel_thread, NULL, NULL, accel_monitor_thread, NULL, &accel_cfg);
+    if (ret != OPRT_OK) {
+        PR_ERR("Failed to create accelerometer monitoring thread: %d", ret);
+    } else {
+        PR_NOTICE("Accelerometer monitoring thread created successfully");
+    }
+
     for (;;) {
         /* Loop to receive packets, and handles client keepalive */
         tuya_iot_yield(&ai_client);
-
-        float x, y, z;
-        if (OPRT_OK == qmi8658_read_accel(&qmi_dev, &x, &y, &z)) {
-            PR_DEBUG("ACCEL: X: %.2f, Y: %.2f, Z: %.2f", x, y, z);
-        }
         tal_system_sleep(100);
     }
 }

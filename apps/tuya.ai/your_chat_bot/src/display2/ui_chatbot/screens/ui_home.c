@@ -10,6 +10,7 @@
 #include <string.h>
 #include "lang_config.h"
 #include "app_chat_bot.h"
+#include "tal_api.h"
 
 // Lisa, declare gif here
 LV_IMAGE_DECLARE(gif_neutral);
@@ -325,4 +326,78 @@ void ui_set_assistant_msg(const char *msg)
 void ui_set_system_msg(const char *msg)
 {
     return;
+}
+
+// GIF Overlay System for Shake Detection
+static lv_obj_t   *ui_gif_overlay       = NULL;
+static lv_obj_t   *ui_gif_overlay_img   = NULL;
+static lv_timer_t *ui_gif_overlay_timer = NULL;
+
+/**
+ * @brief Timer callback to hide GIF overlay and return to chat screen
+ */
+static void ui_gif_overlay_timer_cb(lv_timer_t *timer)
+{
+    (void)timer;
+
+    PR_NOTICE("GIF overlay playback complete, returning to chat screen");
+
+    // Delete overlay
+    if (ui_gif_overlay) {
+        lv_obj_del(ui_gif_overlay);
+        ui_gif_overlay     = NULL;
+        ui_gif_overlay_img = NULL;
+    }
+
+    // Delete timer
+    if (ui_gif_overlay_timer) {
+        lv_timer_del(ui_gif_overlay_timer);
+        ui_gif_overlay_timer = NULL;
+    }
+}
+
+/**
+ * @brief Show full-screen GIF overlay from SD card
+ * @param gif_path Path to GIF file (e.g., "nyan_cat.bin")
+ */
+void ui_show_gif_overlay(const char *gif_path)
+{
+    if (gif_path == NULL) {
+        PR_ERR("GIF path is NULL");
+        return;
+    }
+
+    // If overlay already exists, don't create another one
+    if (ui_gif_overlay != NULL) {
+        PR_WARN("GIF overlay already active");
+        return;
+    }
+
+    PR_NOTICE("Showing GIF overlay: %s", gif_path);
+
+    // Create full-screen overlay container
+    ui_gif_overlay = lv_obj_create(lv_scr_act());
+    lv_obj_remove_style_all(ui_gif_overlay);
+    lv_obj_set_size(ui_gif_overlay, LV_PCT(100), LV_PCT(100));
+    lv_obj_set_style_bg_color(ui_gif_overlay, lv_color_hex(0xFFFF00), LV_PART_MAIN); // Yellow for testing
+    lv_obj_set_style_bg_opa(ui_gif_overlay, 255, LV_PART_MAIN);
+    lv_obj_clear_flag(ui_gif_overlay, LV_OBJ_FLAG_SCROLLABLE);
+
+    // Create GIF image with SD card path format "S:filename.bin"
+    char sd_path[64];
+    snprintf(sd_path, sizeof(sd_path), "S:%s", gif_path);
+
+    ui_gif_overlay_img = lv_gif_create(ui_gif_overlay);
+    PR_NOTICE("GIF object created, setting source: %s", sd_path);
+    lv_gif_set_src(ui_gif_overlay_img, sd_path);
+    lv_obj_center(ui_gif_overlay_img);
+
+    PR_NOTICE("GIF overlay created with path: %s", sd_path);
+
+    // Create timer to auto-hide overlay after 5 seconds
+    // (adjust timing based on your GIF duration)
+    ui_gif_overlay_timer = lv_timer_create(ui_gif_overlay_timer_cb, 5000, NULL);
+    lv_timer_set_repeat_count(ui_gif_overlay_timer, 1);
+
+    PR_NOTICE("GIF overlay setup complete");
 }
